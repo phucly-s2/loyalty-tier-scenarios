@@ -18,8 +18,12 @@ ZERO_KEEP_AFTER_BOX = 2   # K
 PERK_TIERS = ("Tier 3", "Tier 4")
 
 # Scenario grid: y = uplift in boxes / revenue from tier perks, x = relative increase in zero-keep boxes
+# Cost of the perks per box shipped to a perk-tier customer (free shipping, gifts...), hits margin only
+PERK_COST_PER_BOX = 2.5   # c
+
 SCENARIOS = [
-    {"name": "Base", "x": 0.00, "y": 0.00},
+    {"name": "Base (no program)", "x": 0.00, "y": 0.00, "program": False},
+    {"name": "Perks, no behaviour change", "x": 0.00, "y": 0.00},
     {"name": "More zero-keep only", "x": 0.05, "y": 0.00},
     {"name": "Uplift only", "x": 0.00, "y": 0.05},
     {"name": "x = y", "x": 0.05, "y": 0.05},

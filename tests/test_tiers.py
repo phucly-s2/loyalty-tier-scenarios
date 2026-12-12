@@ -3,7 +3,7 @@ import pytest
 
 from tiers.config import PROPOSALS
 from tiers.data import generate
-from tiers.model import assign_tier, scenario_table, scenario_value, tier_profile
+from tiers.model import assign_tier, break_even_y, perk_effects, scenario_table, scenario_value, tier_profile
 
 
 @pytest.fixture(scope="module")
@@ -33,8 +33,17 @@ def test_profile_reconciles_to_orders(orders):
 
 def test_base_scenario_is_zero_and_direction(orders):
     sc = scenario_table(orders)
-    assert sc[sc.scenario == "Base"].revenue_vs_base.abs().max() < 1e-12
-    assert (sc[sc.scenario == "More zero-keep only"].margin_vs_base < 0).all()
+    assert sc[sc.scenario == "Base (no program)"].revenue_vs_base.abs().max() < 1e-12
+    assert (sc[sc.scenario == "Perks, no behaviour change"].margin_vs_base < 0).all()      # perks cost money
+    assert (sc[sc.scenario == "More zero-keep only"].margin_vs_base < sc[sc.scenario == "Perks, no behaviour change"].margin_vs_base.values).all()
     assert (sc[sc.scenario == "Uplift only"].revenue_vs_base > 0).all()
     # thresholds change who gets perks, so proposals give different results
     assert sc[sc.scenario == "x < y"].revenue_vs_base.nunique() == len(PROPOSALS)
+
+
+def test_break_even_uplift_gives_zero_margin_impact(orders):
+    p = tier_profile(orders, PROPOSALS["P1"])
+    y = break_even_y(p, x=0.1)
+    e = perk_effects(p, 0.1, y)
+    assert e["net"] == pytest.approx(e["base"])
+    assert scenario_value(p, 0.1, y, "AOM") == pytest.approx(e["net"])
